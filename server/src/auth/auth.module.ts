@@ -1,28 +1,32 @@
 import { Module } from '@nestjs/common';
-import { JwtModule } from '@nestjs/jwt';
 import { AuthGuard } from './auth.guard';
-import { ConfigModule, ConfigService } from '@nestjs/config';
+import { CoworkerGuard } from './coworker.guard';
+import { ConfigModule } from '@nestjs/config';
 import { SequelizeModule } from '@nestjs/sequelize';
-import UserAcc from 'src/user/user.entity';
-import UserGroup from 'src/user/userGroup/userGroup.entity';
-import UserGroupMembers from 'src/user/userGroups_members/userGroups_members.entity';
 import { AuthController } from './auth.controller';
+import { AuthService } from './auth.service';
+import { MailService } from './mail.service';
+import LoginData from 'src/db/objects/User/loginData/loginData.entity';
+import Address from 'src/db/objects/User/address/address.entity';
+import Coworker from 'src/db/objects/User/coworker/coworker.entity';
+import Client from 'src/db/objects/User/client/client.entity';
+import AccountInvitation from 'src/db/objects/Auth/accountInvitation.entity';
+import AuthSession from 'src/db/objects/Auth/authSession.entity';
 
 @Module({
   imports: [
-    SequelizeModule.forFeature([UserAcc, UserGroup, UserGroupMembers]),
     ConfigModule,
-    JwtModule.registerAsync({
-      imports: [ConfigModule],
-      inject: [ConfigService],
-      useFactory: (configService: ConfigService) => ({
-        secret: configService.get<string>('AUTH_SECRET'),
-        signOptions: { expiresIn: '1h' },
-      }),
-    }),
+    SequelizeModule.forFeature([
+      LoginData,
+      Address,
+      Coworker,
+      Client,
+      AccountInvitation,
+      AuthSession,
+    ]),
   ],
-  providers: [AuthGuard],
+  providers: [AuthGuard, CoworkerGuard, AuthService, MailService],
   controllers: [AuthController],
-  exports: [JwtModule, AuthGuard],
+  exports: [AuthGuard, CoworkerGuard, AuthService],
 })
 export class AuthModule {}

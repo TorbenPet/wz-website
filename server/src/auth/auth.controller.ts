@@ -1,50 +1,112 @@
-import { Controller, Post, Res } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  Headers,
+  HttpCode,
+  Post,
+  Req,
+  Res,
+  UseGuards,
+} from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { Response } from 'express';
-import { createCustomLogger } from 'src/logging/winston';
+import { Request, Response } from 'express';
+import { AuthGuard } from './auth.guard';
+import { CoworkerGuard } from './coworker.guard';
+import { AuthenticatedRequest, AuthService } from './auth.service';
+import {
+  AcceptInvitationDto,
+  CreateClientInvitationDto,
+  CreateCoworkerInvitationDto,
+  LoginDto,
+} from './auth.dto';
 
 @Controller('auth')
 export class AuthController {
-  private readonly logger: any;
+  constructor(
+    private readonly authService: AuthService,
+    private readonly configService: ConfigService,
+  ) {}
 
-  constructor(private readonly configService: ConfigService) {
-    this.logger = createCustomLogger('auth.controller', this.configService);
+  @Post('bootstrap-coworker')
+  @HttpCode(202)
+  bootstrapCoworker(
+    @Body() body: CreateCoworkerInvitationDto,
+    @Headers('x-initial-coworker-token') setupToken: string | undefined,
+  ) {
+    return this.authService.bootstrapCoworker(body, setupToken);
+  }
+
+  @Post('coworker-invitations')
+  @HttpCode(202)
+  @UseGuards(AuthGuard, CoworkerGuard)
+  createCoworkerInvitation(
+    @Body() body: CreateCoworkerInvitationDto,
+    @Req() request: AuthenticatedRequest,
+  ) {
+    return this.authService.createCoworkerInvitation(body, request.user);
+  }
+
+  @Post('client-invitations')
+  @HttpCode(202)
+  @UseGuards(AuthGuard, CoworkerGuard)
+  createClientInvitation(
+    @Body() body: CreateClientInvitationDto,
+    @Req() request: AuthenticatedRequest,
+  ) {
+    return this.authService.createClientInvitation(body, request.user);
+  }
+
+  @Post('accept-invitation')
+  async acceptInvitation(
+    @Body() body: AcceptInvitationDto,
+    @Res({ passthrough: true }) response: Response,
+  ) {
+    const result = await this.authService.acceptInvitation(body);
+    this.setSessionCookie(response, result.token, result.expiresAt);
+    return { user: result.user };
+  }
+
+  @Post('login')
+  async login(
+    @Body() body: LoginDto,
+    @Res({ passthrough: true }) response: Response,
+  ) {
+    const result = await this.authService.login(body);
+    this.setSessionCookie(response, result.token, result.expiresAt);
+    return { user: result.user };
+  }
+
+  @Get('me')
+  @UseGuards(AuthGuard)
+  getCurrentUser(@Req() request: AuthenticatedRequest) {
+    return { user: request.user };
   }
 
   @Post('logout')
-  logout(@Res() res: Response) {
-    this.logger.info('User logout requested', {
-      user: 'unknown', // We don't have user context in logout
-      userAgent: res.req.headers['user-agent'],
-      ip: res.req.ip,
+  @HttpCode(200)
+  async logout(
+    @Req() request: Request,
+    @Res({ passthrough: true }) response: Response,
+  ) {
+    await this.authService.logout(request.cookies?.wz_session);
+    response.clearCookie('wz_session', this.cookieOptions());
+    return { message: 'Logged out' };
+  }
+
+  private setSessionCookie(response: Response, token: string, expiresAt: Date) {
+    response.cookie('wz_session', token, {
+      ...this.cookieOptions(),
+      expires: expiresAt,
     });
+  }
 
-    try {
-      res.clearCookie('jwt', {
-        httpOnly: true,
-        secure: process.env.NODE_ENV != 'development',
-        // sameSite: 'none',
-        domain:
-          process.env.NODE_ENV != 'development'
-            ? '.mcsys.de'
-            : '192.168.185.26',
-        path: '/',
-      });
-
-      this.logger.info('User logged out successfully', {
-        user: 'unknown',
-        ip: res.req.ip,
-      });
-
-      return res.status(200).json({ message: 'Logged out successfully' });
-    } catch (error) {
-      this.logger.error('Logout failed', {
-        user: 'unknown',
-        error: error.message,
-        stack: error.stack,
-        ip: res.req.ip,
-      });
-      throw error;
-    }
+  private cookieOptions() {
+    return {
+      httpOnly: true,
+      secure: this.configService.get('NODE_ENV') === 'production',
+      sameSite: 'lax' as const,
+      path: '/',
+    };
   }
 }

@@ -5,6 +5,7 @@ import tailwindcss from "@tailwindcss/vite";
 
 // https://vite.dev/config/
 export default defineConfig({
+  base: "/kundenportal/",
   define: {
     __APP_VERSION__: JSON.stringify(process.env.npm_package_version),
   },
@@ -20,10 +21,11 @@ export default defineConfig({
   },
   server: {
     proxy: {
-      "/api": {
-        target: "http://192.168.185.26:3000", // Your NestJS API server
+      "/kundenportal/api": {
+        target: "http://localhost:3000", // Your NestJS API server
         changeOrigin: true, // Change the origin of the request to the target
         secure: false, // If you're using http instead of https in development
+        rewrite: (requestPath) => requestPath.replace(/^\/kundenportal(?=\/|$)/, ""),
       },
     },
     host: true,

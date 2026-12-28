@@ -5,7 +5,6 @@ import cookieParser from 'cookie-parser';
 import { ConfigService } from '@nestjs/config';
 import { join } from 'path';
 import { ValidationPipe } from '@nestjs/common';
-import './logging/httpTransport'; // Ensure HTTP transport is initialized
 
 async function bootstrap() {
   try {

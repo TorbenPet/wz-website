@@ -31,6 +31,31 @@
 $ npm install
 ```
 
+## Authentication setup
+
+Authentication uses database-backed sessions and one-time coworker invitations. Configure these values in the server environment before inviting the first coworker:
+
+```env
+APP_URL=http://localhost:3007/kundenportal
+INITIAL_COWORKER_SETUP_TOKEN=<long-random-one-time-secret>
+SMTP_HOST=<smtp-host>
+SMTP_PORT=587
+SMTP_SECURE=false
+SMTP_USER=<smtp-user>
+SMTP_PASSWORD=<smtp-password>
+MAIL_FROM=<sender-address>
+```
+
+Send `POST /api/auth/bootstrap-coworker` with the initial setup token in the `x-initial-coworker-token` header and the coworker's name, email, street, zip, city, and country in the JSON body. Once the first coworker has accepted the email invitation, remove `INITIAL_COWORKER_SETUP_TOKEN`. Active coworkers can then invite coworkers through `POST /api/auth/coworker-invitations`.
+
+Invitation links expire after 24 hours and are single-use. Sessions are stored in the database for seven days. Automatic Sequelize synchronization is restricted to `NODE_ENV=development`; use migrations for production schema changes.
+
+`APP_URL` is the external portal URL, including `/kundenportal` (for example, `https://example.com/kundenportal`). Existing invitation links using the old English route will no longer work; resend them after deployment.
+
+## Authorization
+
+Administrative resource endpoints require an authenticated coworker. A client can read only their own profile, missions, client documents, and service reports; notes and administrative changes are coworker-only. File downloads verify ownership through the client document or the report's mission, rather than trusting a client-supplied ID. Login, invitation acceptance, initial coworker setup, and logout remain available without a session.
+
 ## Compile and run the project
 
 ```bash
@@ -58,6 +83,29 @@ $ npm run test:cov
 ```
 
 ## Deployment
+
+The Vite application is built for `/kundenportal/`. The NestJS server expects that prefix to be stripped, so its API remains at `/api` internally. For example, add these locations to the existing Nginx server configuration, adjusting the upstream port as needed:
+
+```nginx
+location = /kundenportal {
+    return 308 /kundenportal/$is_args$args;
+}
+
+location = /kundenportal/public/logo-trans.png {
+    proxy_pass http://127.0.0.1:3000/logo-trans.png;
+}
+
+location ^~ /kundenportal/ {
+    proxy_pass http://127.0.0.1:3000/;
+    proxy_set_header Host $host;
+    proxy_set_header X-Forwarded-Proto $scheme;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+}
+```
+
+The trailing slash on `proxy_pass` removes `/kundenportal/`; Nginx preserves query strings, and invitation tokens stay in the browser's URL fragment. The exact logo location preserves the public URL used by invitation emails, while Vite serves that asset internally as `/logo-trans.png`. Keep the existing site's other locations unchanged. The Vite development server proxies `/kundenportal/api` to the backend's `/api`.
+
+The existing `wz_session` cookie is scoped to `/`, so browsers also send it to other paths on the same host. Review cookie naming and scope before sharing the domain with another application that uses the same cookie name.
 
 When you're ready to deploy your NestJS application to production, there are some key steps you can take to ensure it runs as efficiently as possible. Check out the [deployment documentation](https://docs.nestjs.com/deployment) for more information.
 

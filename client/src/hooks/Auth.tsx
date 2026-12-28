@@ -1,141 +1,118 @@
-import { useSettingsStore } from "@/lib/store/SettingsStore";
+import { useCallback, useEffect, useState } from "react";
+import { apiUrl } from "@/lib/routes";
 import {
-  createContext,
-  useContext,
-  useEffect,
-  useState,
-  useCallback,
-  useRef,
-} from "react";
+  AuthContext,
+  type AuthUser,
+  type ClientInvitation,
+  type CoworkerInvitation,
+} from "./authContext";
 
-interface AuthContextType {
-  isAuthenticated: boolean;
-  checkAuthStatus: () => Promise<void>;
-  handleAuthError: () => void;
+async function readResponse(response: Response) {
+  const body = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    const message = Array.isArray(body.message)
+      ? body.message.join(" ")
+      : body.message;
+    throw new Error(message ?? "The request could not be completed.");
+  }
+  return body;
 }
 
-const AuthContext = createContext<AuthContextType | undefined>(undefined);
-
 export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
-  const [isAuthenticated, setIsAuthenticated] = useState(false);
-  const [isInitialLoad, setIsInitialLoad] = useState(true);
-  const LOGIN_SERVER_URL = import.meta.env.VITE_LOGIN_SERVER_URL;
-  const REDIRECT_URL = import.meta.env.VITE_AUTH_REDIRECT_URL;
-  const COMPANY_LOGIN_URL = `${LOGIN_SERVER_URL}/login?from=${encodeURI(REDIRECT_URL)}`;
-  const setUserAcc = useSettingsStore().setUserAcc;
-  const authCheckIntervalRef = useRef<NodeJS.Timeout | null>(null);
+  const [user, setUser] = useState<AuthUser | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
 
-  const checkAuth = useCallback(
-    async (isBackground = false) => {
-      try {
-        const fetchRes = await fetch("/api", {
-          method: "GET",
-          credentials: "include",
-        });
-        const bla = await fetchRes.json();
+  const refreshUser = useCallback(async () => {
+    try {
+      const response = await fetch(apiUrl("/auth/me"), {
+        credentials: "include",
+      });
+      const body = await readResponse(response);
+      setUser(body.user);
+    } catch {
+      setUser(null);
+    } finally {
+      setIsLoading(false);
+    }
+  }, []);
 
-        if (bla.error === "Unauthorized") {
-          if (isBackground) {
-            // If this is a background check and we're unauthorized, redirect to login
-            window.location.href = COMPANY_LOGIN_URL;
-          } else {
-            window.location.href = "/unauthorized";
-          }
-          return;
-        }
+  const login = async (email: string, password: string) => {
+    const response = await fetch(apiUrl("/auth/login"), {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      credentials: "include",
+      body: JSON.stringify({ email, password }),
+    });
+    const body = await readResponse(response);
+    const user: AuthUser | undefined = body.user;
+    if (!user || (user.accountType !== "client" && user.accountType !== "coworker")) {
+      throw new Error("The login response did not contain a valid account type.");
+    }
+    setUser(user);
+    return user;
+  };
 
-        if (bla.msg === "Hello World!") {
-          setUserAcc(bla.user);
-          setIsAuthenticated(true);
-          return;
-        }
+  const acceptInvitation = async (token: string, password: string) => {
+    const response = await fetch(apiUrl("/auth/accept-invitation"), {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      credentials: "include",
+      body: JSON.stringify({ token, password }),
+    });
+    const body = await readResponse(response);
+    setUser(body.user);
+  };
 
-        throw new Error("Not authorized. Redirecting to login.");
-      } catch (err) {
-        console.log(err);
-        if (isAuthenticated) {
-          // If we were previously authenticated but now can't auth, likely token expired
-          console.log("Authentication lost, redirecting to login...");
-        }
-        window.location.href = COMPANY_LOGIN_URL;
-      }
-    },
-    [COMPANY_LOGIN_URL, setUserAcc, isAuthenticated]
-  );
+  const inviteCoworker = async (profile: CoworkerInvitation) => {
+    const response = await fetch(apiUrl("/auth/coworker-invitations"), {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      credentials: "include",
+      body: JSON.stringify(profile),
+    });
+    await readResponse(response);
+  };
 
-  const checkAuthStatus = useCallback(async () => {
-    await checkAuth(true);
-  }, [checkAuth]);
+  const inviteClient = async (profile: ClientInvitation) => {
+    const response = await fetch(apiUrl("/auth/client-invitations"), {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      credentials: "include",
+      body: JSON.stringify(profile),
+    });
+    await readResponse(response);
+  };
 
-  const handleAuthError = useCallback(() => {
-    // Called when an API call fails with auth error
-    console.log("API authentication error detected, checking auth status...");
-    checkAuth(true);
-  }, [checkAuth]);
-
-  const startPeriodicAuthCheck = useCallback(() => {
-    // Check authentication every 5 minutes
-    authCheckIntervalRef.current = setInterval(
-      () => {
-        checkAuth(true);
-      },
-      5 * 60 * 1000
-    ); // 5 minutes
-  }, [checkAuth]);
-
-  const stopPeriodicAuthCheck = useCallback(() => {
-    if (authCheckIntervalRef.current) {
-      clearInterval(authCheckIntervalRef.current);
-      authCheckIntervalRef.current = null;
+  const logout = useCallback(async () => {
+    try {
+      await fetch(apiUrl("/auth/logout"), {
+        method: "POST",
+        credentials: "include",
+      });
+    } finally {
+      setUser(null);
     }
   }, []);
 
   useEffect(() => {
-    const initAuth = async () => {
-      await checkAuth(false);
-      setIsInitialLoad(false);
-      startPeriodicAuthCheck();
-    };
-
-    initAuth();
-
-    // Cleanup interval on unmount
-    return () => {
-      stopPeriodicAuthCheck();
-    };
-  }, [checkAuth, startPeriodicAuthCheck, stopPeriodicAuthCheck]);
-
-  // Also check auth when the page becomes visible again
-  useEffect(() => {
-    const handleVisibilityChange = () => {
-      if (!document.hidden && isAuthenticated) {
-        checkAuth(true);
-      }
-    };
-
-    document.addEventListener("visibilitychange", handleVisibilityChange);
-    return () => {
-      document.removeEventListener("visibilitychange", handleVisibilityChange);
-    };
-  }, [checkAuth, isAuthenticated]);
-
-  if (isInitialLoad) {
-    return null; // Prevent rendering until authentication is checked
-  }
+    void refreshUser();
+  }, [refreshUser]);
 
   return (
     <AuthContext.Provider
-      value={{ isAuthenticated, checkAuthStatus, handleAuthError }}
+      value={{
+        user,
+        isAuthenticated: Boolean(user),
+        isLoading,
+        refreshUser,
+        login,
+        acceptInvitation,
+        inviteCoworker,
+        inviteClient,
+        logout,
+      }}
     >
       {children}
     </AuthContext.Provider>
   );
-};
-
-export const useAuth = () => {
-  const context = useContext(AuthContext);
-  if (!context) {
-    throw new Error("useAuth must be used within an AuthProvider");
-  }
-  return context;
 };

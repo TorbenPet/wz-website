@@ -1,6 +1,11 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
-import { UserSettings } from "../types/user.types";
+
+type UserSettings = {
+  acc: string;
+  firstName: string;
+  lastName: string;
+};
 
 type SettingsStore = {
   user: UserSettings;

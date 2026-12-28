@@ -1,21 +1,11 @@
-import { Button } from "@/components/ui/button";
+import AdminOverview from "@/components/AdminOverview/AdminOverview";
 
-const Test = () => {
-  const handleTest = async () => {
-    try {
-      const response = await fetch("/api/test/contract/cleanUp");
-      const data = await response.json();
-      console.log("data: ", data);
-    } catch (err) {
-      console.log("error: ", err);
-    }
-  };
-
+const CoworkerPage = () => {
   return (
-    <div className="flex justify-center py-16">
-      <Button onClick={handleTest}>Test</Button>
+    <div className="flex justify-center w-full h-full">
+      <AdminOverview />
     </div>
   );
 };
 
-export default Test;
+export default CoworkerPage;

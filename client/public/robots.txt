@@ -1,0 +1,9 @@
+# *
+User-agent: *
+Allow: /
+
+# Host
+Host: https://www.wz-sbk.de
+
+# Sitemaps
+Sitemap: https://www.wz-sbk.de/sitemap.xml

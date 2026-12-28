@@ -1,48 +1,30 @@
-import { clsx, type ClassValue } from "clsx";
-import { twMerge } from "tailwind-merge";
+import { MissionStatus, MissionType } from "./types/mission.types";
 
-export function cn(...inputs: ClassValue[]) {
-  return twMerge(clsx(inputs));
-}
+export { cn } from "cn";
 
-export function convertToCurrencyFormat(price: number): string {
-  return new Intl.NumberFormat("de-DE", {
-    style: "currency",
-    currency: "EUR",
-    currencyDisplay: "code",
-  }).format(price);
-}
+export const formatDate = (input: string | Date) => {
+  const date = new Date(input);
+  return date.toLocaleDateString("de-DE", { dateStyle: "medium" });
+};
 
-const drVetterBlue = 217;
-
-export function createVetterBlueHSL(
-  props: { lightness: number; saturation: number } = {
-    lightness: 85,
-    saturation: 40,
+export const translateMissionStatus = (status: MissionStatus) => {
+  switch (status) {
+    case MissionStatus.SCHEDULED:
+      return "Geplant";
+    case MissionStatus.CANCELLED:
+      return "Abgebrochen";
+    case MissionStatus.COMPLETED:
+      return "Abgeschlossen";
+    default:
+      return "Unbekannter Status";
   }
-) {
-  return `hsl(${drVetterBlue}, ${props.saturation}%, ${props.lightness}%)`;
-}
+};
 
-export function debounce<T extends (...args: any[]) => any>(
-  fn: T,
-  delay: number = 300
-): (...args: Parameters<T>) => void {
-  let timeoutId: ReturnType<typeof setTimeout>;
-
-  return (...args: Parameters<T>) => {
-    clearTimeout(timeoutId);
-    timeoutId = setTimeout(() => fn(...args), delay);
-  };
-}
-
-export function debounceFactory<F extends (...args: any[]) => void>(
-  func: F,
-  timeout = 300
-): F {
-  let timer: NodeJS.Timeout;
-  return function (this: any, ...args: any[]) {
-    clearTimeout(timer);
-    timer = setTimeout(() => func.apply(this, args), timeout);
-  } as F;
-}
+export const translateMissionType = (type: MissionType) => {
+  switch (type) {
+    case MissionType.MONITORING:
+      return "Monitoring";
+    case MissionType.SINGLE_REQUEST:
+      return "Einzelauftrag";
+  }
+};

@@ -2,67 +2,25 @@ import {
   CanActivate,
   ExecutionContext,
   Injectable,
-  NotAcceptableException,
-  NotFoundException,
   UnauthorizedException,
 } from '@nestjs/common';
-import { ConfigService } from '@nestjs/config';
-import { JwtService } from '@nestjs/jwt';
-import { getUserFromCache } from './auth.cache';
+import { AuthService, AuthenticatedRequest } from './auth.service';
 
 @Injectable()
 export class AuthGuard implements CanActivate {
-  constructor(
-    private readonly configService: ConfigService,
-    private jwtService: JwtService,
-  ) {}
+  constructor(private readonly authService: AuthService) {}
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
-    const request = context.switchToHttp().getRequest();
-    const authCookie = request.cookies.jwt;
+    const request = context.switchToHttp().getRequest<AuthenticatedRequest>();
+    const token = request.cookies?.wz_session;
+    if (!token) throw new UnauthorizedException('Authentication required');
 
-    if (!process.env.AUTH_SECRET) {
-      throw new Error('No auth secret found.');
-    }
-
-    const payload = this.jwtService.verify(authCookie, {
-      secret: process.env.AUTH_SECRET,
-    });
-
-    if (!authCookie) {
-      throw new UnauthorizedException('Authorization cookie is missing');
-    }
-
-    if (!payload.acc || !payload.userId || !payload.role) {
-      throw new NotAcceptableException('Malformed jwt');
-    }
-
-    let user = await getUserFromCache(payload.userId);
-
+    const user = await this.authService.getSessionUser(token);
     if (!user) {
-      throw new NotFoundException('User not found.');
+      throw new UnauthorizedException('Session is invalid or expired');
     }
 
-    const { exp, ...authPayload } = payload;
-
-    request.user = {
-      ...authPayload,
-      firstName: user.angestellterObj.vorname,
-      lastName: user.angestellterObj.name,
-    };
-
-    return true; // Allow request to proceed
+    request.user = user;
+    return true;
   }
-}
-
-export type AuthPayload = {
-  acc: string;
-  firstName: string;
-  lastName: string;
-  userId: number;
-  role: string;
-};
-
-export interface AuthenticatedRequest extends Request {
-  user: AuthPayload;
 }
