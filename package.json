@@ -11,7 +11,7 @@
     "build:client": "npm run build --workspace=client",
     "build:server": "npm run build --workspace=server",
     "build": "npm run build:server && npm run build:client",
-    "postbuild": "copyfiles -a -u 1 \"server/.env*\" dist/server && copyfiles -a -u 1 \"client/.env*\" dist/client && copyfiles -a -V package.json dist && copyfiles -a -V server/pm2.config.json dist && copyfiles -a -V -u 1 server/assets/** dist/server && npm run copy:server:package",
+    "postbuild": "copyfiles -a -u 1 \"server/.env*\" dist/server && copyfiles -a -u 1 \"client/.env*\" dist/client && copyfiles -a -V package.json dist && copyfiles -a -V -u 1 server/assets/** dist/server && npm run copy:server:package",
     "copy:server:package": "copyfiles -a -V ./server/package.json ./dist/server dist & copyfiles -a -V ./server/package-lock.json ./dist/server dist",
     "prestart:install": "cd server && npm install",
     "start": "npm run build && copyfiles -a -V ./server/*.env* ./dist && copyfiles -a -V ./client/*.env* ./dist  && copyfiles -a -V server/assets/**/* dist && copyfiles -a -V server/assets/* dist && cd dist/server/ && node main.js",

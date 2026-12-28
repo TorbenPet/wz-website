@@ -84,6 +84,19 @@ $ npm run test:cov
 
 ## Deployment
 
+### PM2
+
+Install PM2 on the deployment host and, from the repository root, build and start the application:
+
+```bash
+npm run build
+npm run startOrRestart:pm2
+```
+
+The PM2 configuration runs one production server from `dist/server`, serving the built client from `dist/client`. Configure the production database, authentication, and other required settings in `server/.env` before building; the build copies it to `dist/server/.env`. Environment variables supplied to PM2 take precedence over the file. The server uses port `3000` unless `PORT` is set.
+
+After changes, rebuild and run `npm run startOrRestart:pm2` again. Use `pm2 logs wz-crm` to inspect logs and `pm2 status` to check the process. The start script saves the process list; configure PM2 startup separately if it should launch after a reboot.
+
 The Vite application is built for `/kundenportal/`. The NestJS server expects that prefix to be stripped, so its API remains at `/api` internally. For example, add these locations to the existing Nginx server configuration, adjusting the upstream port as needed:
 
 ```nginx
