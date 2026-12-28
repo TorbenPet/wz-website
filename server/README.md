@@ -38,15 +38,14 @@ Authentication uses database-backed sessions and one-time coworker invitations. 
 ```env
 APP_URL=http://localhost:3007/kundenportal
 INITIAL_COWORKER_SETUP_TOKEN=<long-random-one-time-secret>
-SMTP_HOST=<smtp-host>
-SMTP_PORT=587
-SMTP_SECURE=false
-SMTP_USER=<smtp-user>
-SMTP_PASSWORD=<smtp-password>
+EMAIL_HOST=<smtp-host>
+EMAIL_PORT=587
+EMAIL_USER=<smtp-user>
+EMAIL_PW=<smtp-password>
 MAIL_FROM=<sender-address>
 ```
 
-Send `POST /api/auth/bootstrap-coworker` with the initial setup token in the `x-initial-coworker-token` header and the coworker's name, email, street, zip, city, and country in the JSON body. Once the first coworker has accepted the email invitation, remove `INITIAL_COWORKER_SETUP_TOKEN`. Active coworkers can then invite coworkers through `POST /api/auth/coworker-invitations`.
+The coworker-only `/mitarbeiter/einladen` page cannot be used until a coworker account exists. Bootstrap the first account by sending `POST /api/auth/bootstrap-coworker` with the initial setup token in the `x-initial-coworker-token` header and the coworker's name, email, street, zip, city, and country in the JSON body. In production under `/kundenportal`, the external endpoint is `/kundenportal/api/auth/bootstrap-coworker`. Once the first coworker has accepted the email invitation, remove `INITIAL_COWORKER_SETUP_TOKEN`. Active coworkers can then invite coworkers through `POST /api/auth/coworker-invitations`.
 
 Invitation links expire after 24 hours and are single-use. Sessions are stored in the database for seven days. Automatic Sequelize synchronization is restricted to `NODE_ENV=development`; use migrations for production schema changes.
 
