@@ -56,8 +56,8 @@ const AddressCard: FC<Props> = ({ address }) => {
           setDialogOpen(true);
         }}
       >
-        <div className="flex justify-around gap-2 text-sm">
-          <div className="flex flex-col gap-1">
+        <div className="flex flex-wrap justify-around gap-4 text-sm">
+          <div className="flex min-w-0 flex-col gap-1 break-words">
             <SmallLine>
               <div className="flex items-center gap-1">
                 <User size={12} /> {address.name}
@@ -83,7 +83,7 @@ const AddressCard: FC<Props> = ({ address }) => {
               </div>
             </SmallLine>
           </div>
-          <div className="flex flex-col gap-1">
+          <div className="flex min-w-0 flex-col gap-1 break-all">
             <SmallLine>
               <div className="flex items-center gap-1">
                 <Mail size={12} /> {address.email}

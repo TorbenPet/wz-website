@@ -1,6 +1,6 @@
 import { Input } from "@/components/ui/input";
 import { Client } from "@/lib/types/user";
-import { FC, useEffect, useState } from "react";
+import { FC, useState } from "react";
 import { useClientList } from "@/hooks/User/useClientList";
 
 interface Props {
@@ -15,10 +15,6 @@ const ClientSearchPanel: FC<Props> = ({ setClient }) => {
 
   const { data: clientList } = useClientList({ page, pageSize, query: input });
 
-  useEffect(() => {
-    console.log(clientList);
-  }, [clientList]);
-
   return (
     <div className="flex flex-col gap-2 border-t py-2">
       <Input
@@ -29,7 +25,7 @@ const ClientSearchPanel: FC<Props> = ({ setClient }) => {
       <div className="flex flex-col gap-1">
         {clientList &&
           clientList.map((c) => (
-            <ClientItem client={c} setClient={setClient} />
+            <ClientItem key={c.id} client={c} setClient={setClient} />
           ))}
       </div>
     </div>
@@ -45,13 +41,15 @@ interface ClientItemProps {
 
 const ClientItem: FC<ClientItemProps> = ({ client, setClient }) => {
   return (
-    <div
-      className="grid grid-cols-[20px_1fr_100px] hover:bg-gray-100 hover:cursor-pointer rounded-md px-4"
+    <button
+      type="button"
+      className="grid min-w-0 grid-cols-[auto_minmax(0,1fr)] gap-x-3 rounded-md px-3 py-2 text-left hover:bg-gray-100 focus-visible:outline-2 focus-visible:outline-offset-2"
       onClick={() => setClient(client)}
     >
       <span>{client.id}</span>
-      <span>{client.address.name}</span>
-      <span>{client.address.city}</span>
-    </div>
+      <span className="min-w-0 break-words">
+        {client.address.name} <span className="text-muted-foreground">· {client.address.city}</span>
+      </span>
+    </button>
   );
 };

@@ -31,7 +31,7 @@ const ClientControlContainer = () => {
       <Card>
         <CardHeader>
           <CardTitle>
-            <div className="flex items-center gap-16">
+            <div className="flex flex-wrap items-center gap-3 sm:gap-6">
               <span>Kundenübersicht</span>
               <ClientSearchPopover client={client} setClient={setClient} />
               <ClientCreator />
@@ -41,20 +41,20 @@ const ClientControlContainer = () => {
         <Separator />
         <CardContent>
           {client ? (
-            <div className="grid grid-cols-3 gap-x-8 gap-y-8">
-              <div className="flex flex-col gap-8 col-span-2">
+            <div className="grid min-w-0 grid-cols-1 gap-8 lg:grid-cols-3">
+              <div className="flex min-w-0 flex-col gap-8 lg:col-span-2">
                 <MissionOverview
                   clientId={client.id}
                   missions={client.missions}
                   admin
                 />
               </div>
-              <div className="flex flex-col gap-8">
+              <div className="flex min-w-0 flex-col gap-8">
                 <AddressCard address={client?.address} />
                 <NoteList clientId={client.id} notes={client.notes} />
               </div>
 
-              <div className="col-span-3 flex gap-8">
+              <div className="flex min-w-0 flex-col gap-8 lg:col-span-3 lg:flex-row">
                 <ClientDocumentTable
                   canCreate
                   clientId={client.id}

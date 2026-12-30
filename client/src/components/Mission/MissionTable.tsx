@@ -23,7 +23,7 @@ interface Props {
 
 const MissionTable: FC<Props> = ({ missions, caption, headerTitle, admin }) => {
   return (
-    <div className="w-full">
+    <div className="w-full min-w-0">
       {headerTitle && <span className="font-semibold">{headerTitle}</span>}
       <Table>
         {caption && <TableCaption>{caption}</TableCaption>}
@@ -37,7 +37,7 @@ const MissionTable: FC<Props> = ({ missions, caption, headerTitle, admin }) => {
         </TableHeader>
         <TableBody>
           {missions.map((m) => (
-            <MissionRow mission={m} admin={admin} />
+            <MissionRow key={m.id} mission={m} admin={admin} />
           ))}
         </TableBody>
       </Table>

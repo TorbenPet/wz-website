@@ -23,8 +23,8 @@ const MissionOverview: FC<Props> = ({ missions, clientId, admin }) => {
   }, [missions]);
 
   return (
-    <div className="flex flex-col gap-2">
-      <div className="flex gap-8">
+    <div className="flex min-w-0 flex-col gap-2">
+      <div className="flex flex-wrap items-center gap-4">
         <span className="text-xl font-bold">Aufträge</span>
         {admin && (
           <>
@@ -39,7 +39,7 @@ const MissionOverview: FC<Props> = ({ missions, clientId, admin }) => {
           </>
         )}
       </div>
-      <div className="flex gap-8 h-full">
+      <div className="flex h-full min-w-0 flex-col gap-8 xl:flex-row">
         <MissionTable
           headerTitle="Ausstehend"
           caption={"Übersicht über geplante Aufträge"}

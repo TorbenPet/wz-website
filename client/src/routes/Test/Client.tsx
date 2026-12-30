@@ -13,7 +13,7 @@ const Client = () => {
   );
 
   return (
-    <div className="flex flex-1 flex-col px-16 py-8">
+    <div className="flex min-w-0 flex-1 flex-col px-4 py-4 sm:px-8 sm:py-8 lg:px-16">
       {!validClientId || isError ? (
         <p role="alert">Das Kundenprofil konnte nicht geladen werden.</p>
       ) : client ? (

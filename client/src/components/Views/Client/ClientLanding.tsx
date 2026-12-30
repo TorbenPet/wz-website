@@ -23,20 +23,20 @@ const ClientLanding: FC<Props> = ({ client }) => {
   }, [client]);
 
   return (
-    <Card className="flex-1 px-8">
+    <Card className="min-w-0 flex-1 sm:px-4 lg:px-8">
       <CardHeader>
         <CardTitle className="text-2xl">
-          Willkommen in ihrem Kundenportal
+          Willkommen in Ihrem Kundenportal
         </CardTitle>
       </CardHeader>
-      <CardContent className="flex flex-1 flex-col">
-        <Tabs>
-          <TabsList className={"w-full"}>
-            <TabsTrigger value={"missions"}>Aufträge</TabsTrigger>
-            <TabsTrigger value={"securityDetails"}>
+      <CardContent className="flex min-w-0 flex-1 flex-col">
+        <Tabs className="min-w-0">
+          <TabsList className="!h-auto w-full flex-wrap justify-start gap-1 sm:flex-nowrap">
+            <TabsTrigger className="min-h-9" value={"missions"}>Aufträge</TabsTrigger>
+            <TabsTrigger className="min-h-9" value={"securityDetails"}>
               Sicherheitsdatenblätter
             </TabsTrigger>
-            <TabsTrigger value={"sitePlan"}>Lagepläne</TabsTrigger>
+            <TabsTrigger className="min-h-9" value={"sitePlan"}>Lagepläne</TabsTrigger>
           </TabsList>
           <TabsContent value={"missions"}>
             <MissionOverview clientId={client.id} missions={client.missions} />

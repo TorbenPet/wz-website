@@ -28,7 +28,7 @@ const EasyDialog: FC<EasyDialogProps> = ({
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogContent className={cn("sm:max-w-4xl", className)}>
-        <DialogHeader>
+        <DialogHeader className="pr-8">
           {title && <DialogTitle className={"text-2xl"}>{title}</DialogTitle>}
           {description && (
             <DialogDescription className={"text-black"}>

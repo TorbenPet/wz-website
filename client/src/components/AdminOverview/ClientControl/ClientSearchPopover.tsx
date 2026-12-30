@@ -20,18 +20,16 @@ const ClientSearchPopover: FC<Props> = ({ client, setClient }) => {
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
-      <PopoverTrigger render={<Button variant={"outline"} />}>
+      <PopoverTrigger render={<Button variant="outline" className="max-w-full" />}>
         {client ? (
-          <div className="grid grid-cols-[20px_1fr_100px]">
-            <span>{client.id}</span>
-            <span>{client.address.name}</span>
-            <span>{client.address.city}</span>
-          </div>
+          <span className="truncate">
+            {client.id} · {client.address.name} · {client.address.city}
+          </span>
         ) : (
           <span>Kunden wählen</span>
         )}
       </PopoverTrigger>
-      <PopoverContent className={"max-w-full min-w-[400px]"}>
+      <PopoverContent className="max-h-[min(24rem,var(--available-height))] w-[min(400px,calc(100vw-2rem))] overflow-y-auto">
         <PopoverHeader>
           <PopoverTitle>Kundensuche</PopoverTitle>
         </PopoverHeader>

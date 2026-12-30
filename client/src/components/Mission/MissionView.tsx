@@ -19,7 +19,7 @@ const MissionView: FC<Props> = ({ mission }) => {
   const isCoworker = user?.accountType === "coworker";
   const labeledTextClassName = "";
   return (
-    <div className="grid grid-cols-2 gap-8">
+    <div className="grid min-w-0 grid-cols-1 gap-6 sm:grid-cols-2 sm:gap-8">
       <div className="flex flex-col col-span-1 gap-2">
         <LabeledText
           label="Auftragsdatum"
@@ -49,7 +49,7 @@ const MissionView: FC<Props> = ({ mission }) => {
         </div>
       )}
 
-      <div className="col-span-2">
+      <div className="min-w-0 sm:col-span-2">
         <div className="flex justify-between">
           <span className="text-xl font-semibold">Serviceberichte</span>
           {isCoworker && (

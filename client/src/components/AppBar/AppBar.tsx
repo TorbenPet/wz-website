@@ -10,8 +10,8 @@ const AppBar = () => {
   const navigate = useNavigate();
 
   return (
-    <header className="sticky top-0 px-24 z-50 flex h-24 items-center justify-between border-b border-[#dce4dc] bg-[#f8faf6]/95 backdrop-blur">
-      <div className="flex items-center gap-8">
+    <header className="sticky top-0 z-50 flex h-18 items-center justify-between gap-2 border-b border-[#dce4dc] bg-[#f8faf6]/95 px-4 backdrop-blur sm:h-24 sm:px-8 lg:px-24">
+      <div className="flex min-w-0 items-center gap-2 sm:gap-8">
         <Logo />
         <AppBarTitle />
       </div>

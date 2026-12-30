@@ -22,7 +22,7 @@ const AcceptInvitationPage = () => {
     event.preventDefault();
     setError("");
     if (password !== confirmPassword) {
-      setError("The passwords do not match.");
+      setError("Die Passwörter stimmen nicht überein.");
       return;
     }
     setIsSubmitting(true);
@@ -30,22 +30,28 @@ const AcceptInvitationPage = () => {
       await acceptInvitation(token, password);
       navigate("/", { replace: true });
     } catch (submitError) {
-      setError(
-        submitError instanceof Error
-          ? submitError.message
-          : "Unable to set up this account.",
-      );
+      if (
+        submitError instanceof Error &&
+        submitError.message === "Invitation is invalid or expired"
+      ) {
+        setError("Die Einladung ist ungültig oder abgelaufen.");
+      } else {
+        console.error("Einladung konnte nicht angenommen werden:", submitError);
+        setError(
+          "Das Konto konnte nicht eingerichtet werden. Bitte versuchen Sie es erneut.",
+        );
+      }
     } finally {
       setIsSubmitting(false);
     }
   };
 
   return (
-    <AuthShell eyebrow="Invitation" title="Set your password">
+    <AuthShell eyebrow="Einladung" title="Passwort festlegen">
       {token ? (
         <form className="space-y-5" onSubmit={handleSubmit}>
           <label className="block text-sm font-medium text-[#344b40]">
-            New password
+            Neues Passwort
             <input
               className={fieldClassName}
               type="password"
@@ -57,11 +63,11 @@ const AcceptInvitationPage = () => {
               onChange={(event) => setPassword(event.target.value)}
             />
             <span className="mt-1 block text-xs font-normal text-[#082567]">
-              Use at least 12 characters.
+              Verwenden Sie mindestens 12 Zeichen.
             </span>
           </label>
           <label className="block text-sm font-medium text-[#082567]">
-            Confirm password
+            Passwort bestätigen
             <input
               className={fieldClassName}
               type="password"
@@ -87,14 +93,17 @@ const AcceptInvitationPage = () => {
             className="flex h-11 w-full items-center justify-center gap-2 bg-[#00aeef] px-4 text-sm font-semibold text-white transition hover:bg-[#204c39] disabled:cursor-wait disabled:opacity-60"
           >
             <KeyRound size={16} />
-            {isSubmitting ? "Setting up account..." : "Set password"}
+            {isSubmitting ? "Konto wird eingerichtet..." : "Passwort festlegen"}
           </button>
         </form>
       ) : (
         <div className="space-y-5 text-sm text-[#53645c]">
-          <p>This invitation link is missing its token.</p>
-          <Link className="font-semibold text-[#285b45] underline" to={routes.login}>
-            Go to sign in
+          <p>Der Einladungslink enthält keinen Token.</p>
+          <Link
+            className="font-semibold text-[#285b45] underline"
+            to={routes.login}
+          >
+            Zur Anmeldung
           </Link>
         </div>
       )}

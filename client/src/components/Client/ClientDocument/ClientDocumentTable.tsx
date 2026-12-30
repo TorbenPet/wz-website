@@ -37,7 +37,7 @@ const ClientDocumentTable: FC<Props> = ({
   const [fileUploaderOpen, setFileUploaderOpen] = useState<boolean>(false);
 
   return (
-    <div className="w-full">
+    <div className="w-full min-w-0">
       {headerTitle && (
         <span className="text-lg font-semibold">{headerTitle}</span>
       )}
@@ -70,7 +70,7 @@ const ClientDocumentTable: FC<Props> = ({
         </TableHeader>
         <TableBody>
           {documents.map((cd) => (
-            <ClientDocumentRow document={cd} admin={admin} />
+            <ClientDocumentRow key={cd.id} document={cd} admin={admin} />
           ))}
         </TableBody>
       </Table>
